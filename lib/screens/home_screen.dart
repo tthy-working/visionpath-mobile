@@ -314,16 +314,57 @@ class _ActionSection extends StatelessWidget {
       );
     }
 
-    return Semantics(
-      button: true,
-      label: 'Find VisionPath device via Bluetooth',
-      child: ElevatedButton.icon(
-        onPressed: state.status == AppStatus.scanning
-            ? null
-            : () => context.read<AppState>().startScan(),
-        icon: const Icon(Icons.bluetooth_searching_rounded, size: 28),
-        label: const Text('Find Device'),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          label: 'Find VisionPath device via Bluetooth',
+          child: ElevatedButton.icon(
+            onPressed: state.status == AppStatus.scanning
+                ? null
+                : () => context.read<AppState>().startScan(),
+            icon: const Icon(Icons.bluetooth_searching_rounded, size: 28),
+            label: const Text('Find Device'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Demo mode — visible when no device is connected
+        if (state.status != AppStatus.scanning)
+          Semantics(
+            button: true,
+            label: 'Try demo mode without a device',
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                await context.read<AppState>().startDemoSession();
+                if (context.mounted) {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SessionScreen()),
+                  );
+                }
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.primary,
+                side: const BorderSide(color: AppTheme.primary, width: 1.5),
+                minimumSize: const Size.fromHeight(68),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
+                textStyle: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w600),
+              ),
+              icon: const Icon(Icons.play_circle_outline_rounded, size: 26),
+              label: const Text('Try Demo'),
+            ),
+          ),
+        const SizedBox(height: 4),
+        if (state.status != AppStatus.scanning)
+          const Text(
+            'Simulates live detections — no device needed',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: AppTheme.textSecondary, fontSize: 13),
+          ),
+      ],
     );
   }
 }

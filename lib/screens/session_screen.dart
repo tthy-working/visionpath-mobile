@@ -11,7 +11,7 @@ class SessionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvoked: (_) async {
+      onPopInvokedWithResult: (_, __) async {
         await context.read<AppState>().stopSession();
         if (context.mounted) Navigator.of(context).pop();
       },
@@ -48,20 +48,24 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
       child: Row(
         children: [
-          _PulseDot(),
-          const SizedBox(width: 8),
-          Semantics(
-            label: 'Detection active',
-            child: const Text(
-              'DETECTING',
-              style: TextStyle(
-                color: AppTheme.success,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2.5,
+          if (state.isDemoMode) ...[
+            _DemoBadge(),
+          ] else ...[
+            _PulseDot(),
+            const SizedBox(width: 8),
+            Semantics(
+              label: 'Detection active',
+              child: const Text(
+                'DETECTING',
+                style: TextStyle(
+                  color: AppTheme.success,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 2.5,
+                ),
               ),
             ),
-          ),
+          ],
           const Spacer(),
           if (state.fps > 0)
             Text(
@@ -69,6 +73,37 @@ class _TopBar extends StatelessWidget {
               style: const TextStyle(
                   color: AppTheme.textSecondary, fontSize: 14),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DemoBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppTheme.primary.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.primary.withOpacity(0.6), width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.science_outlined,
+              color: AppTheme.primary, size: 15),
+          const SizedBox(width: 5),
+          const Text(
+            'DEMO MODE',
+            style: TextStyle(
+              color: AppTheme.primary,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.5,
+            ),
+          ),
         ],
       ),
     );
@@ -164,8 +199,7 @@ class _ObjectTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isHazard = object.source == DetectionSource.gemini;
-    final accentColor =
-        isHazard ? AppTheme.geminiBlue : AppTheme.yoloGreen;
+    final accentColor = isHazard ? AppTheme.geminiBlue : AppTheme.yoloGreen;
     final confidencePct = (object.confidence * 100).toInt();
 
     return Semantics(
@@ -270,8 +304,8 @@ class _StopButton extends StatelessWidget {
             backgroundColor: AppTheme.danger,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(68),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18)),
           ),
           icon: const Icon(Icons.stop_circle_outlined, size: 28),
           label: const Text('Stop Session',
